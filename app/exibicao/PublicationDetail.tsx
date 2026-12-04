@@ -2,7 +2,7 @@
 
 import { collection, doc, getDoc, getDocs, Timestamp } from "firebase/firestore";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { db } from "../../lib/firebase";
 import AcquisitionOptions from "../components/AcquisitionOptions";
 import ChannelInfo from "../components/ChannelInfo";
@@ -182,7 +182,10 @@ function PublicationAd() {//componente para exibir anúncios AdSense antes do vi
 export default function PublicationDetail({ publicationId }: { publicationId: string }) {
   const { user, isLoading: isAuthLoading } = useAuth();
   const { acquisitionState, isAcquisitionLoading } = useAcquisitionState("publicacao", publicationId);
+  const publicationViewerRef = useRef<HTMLDivElement>(null);
   const [publication, setPublication] = useState<PublicationView | null>(null);
+  const [publicationViewerHeight, setPublicationViewerHeight] = useState<number | null>(null);
+  const [isDesktopLayout, setIsDesktopLayout] = useState(false);
   const [message, setMessage] = useState("Carregando publicação...");
   const [thumbnailOrientation, setThumbnailOrientation] = useState<{ src: string; isPortrait: boolean } | null>(null);
   const [creatorPublications, setCreatorPublications] = useState<RelatedPublication[]>([]);
@@ -190,6 +193,26 @@ export default function PublicationDetail({ publicationId }: { publicationId: st
   const [relatedMessage, setRelatedMessage] = useState("Carregando publicações...");
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadMessage, setDownloadMessage] = useState("");
+
+  useLayoutEffect(() => {
+    const viewer = publicationViewerRef.current;
+    if (!viewer) return;
+
+    const desktopLayout = window.matchMedia("(min-width: 1024px)");
+    const updateViewerHeight = () => setPublicationViewerHeight(viewer.getBoundingClientRect().height);
+    const updateLayout = () => setIsDesktopLayout(desktopLayout.matches);
+    const observer = new ResizeObserver(updateViewerHeight);
+
+    observer.observe(viewer);
+    desktopLayout.addEventListener("change", updateLayout);
+    updateViewerHeight();
+    updateLayout();
+
+    return () => {
+      observer.disconnect();
+      desktopLayout.removeEventListener("change", updateLayout);
+    };
+  }, [publication?.id]);
 
   //função para baixar a publicação, verificando se o usuário tem acesso e se o download já não está em andamento
   async function downloadPublication() {
@@ -391,16 +414,21 @@ export default function PublicationDetail({ publicationId }: { publicationId: st
       <Header />
       <main className="mx-auto max-w-[1800px] px-3 py-3 sm:px-5">
         {!publication && <p className="py-12 text-center text-sm text-cream/70" role="status">{message}</p>}
-        {publication && <section className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+        {publication && <section className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)] lg:items-start">
           <div className="flex min-w-0 flex-col overflow-hidden">
             {shouldShowAdvertisement && <PublicationAd />}
-            <div className={publication.arquivo.toLowerCase().endsWith(".epub")
+            <div ref={publicationViewerRef} className={publication.arquivo.toLowerCase().endsWith(".epub")
               ? "h-[75vh] min-h-[480px] w-full lg:h-[75vh]"
               : "aspect-video w-full lg:min-h-[60vh] lg:aspect-auto"}>
               <Viewer publication={publication} />{/*Visualizador para cada tipo de arquivo*/}
             </div>
           </div>
-          <aside className="flex min-w-0 flex-col bg-panel p-3">
+          <aside
+            style={isDesktopLayout && publicationViewerHeight !== null
+              ? { height: publicationViewerHeight, maxHeight: publicationViewerHeight }
+              : undefined}
+            className="flex min-w-0 flex-col bg-panel p-3 lg:min-h-0 lg:overflow-hidden"
+          >
             <div className={`flex min-h-0 flex-1 flex-col overflow-hidden ${thumbnailIsPortrait && publication.miniatura ? "flex-row items-start gap-3" : ""}`}>
               {publication.miniatura && <img
                 src={publication.miniatura}
@@ -415,7 +443,7 @@ export default function PublicationDetail({ publicationId }: { publicationId: st
               />}
               <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                 <h1 className="shrink-0 text-xl font-semibold text-white">{publication.titulo}</h1>
-                <p className="mt-2 min-h-[2.5rem] flex-1 overflow-y-auto text-sm leading-tight text-cream/80">{publication.descricao}</p>
+                <div className="mt-2 min-h-[2.5rem] max-h-64 min-w-0 flex-1 overflow-y-auto text-sm leading-tight text-cream/80 lg:max-h-none">{publication.descricao}</div>
               </div>
             </div>
             <div className="mt-auto shrink-0 pt-5">
