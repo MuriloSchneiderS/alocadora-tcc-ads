@@ -68,6 +68,10 @@ service cloud.firestore {
         allow delete: if false;
     }
 
+    match /moderadores/{moderatorId} {
+      allow read, write: if false;
+    }
+
     match /canal_seguindo/{followId} {
       allow read, write: if false;
     }

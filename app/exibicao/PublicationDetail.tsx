@@ -9,6 +9,7 @@ import ChannelInfo from "../components/ChannelInfo";
 import EpubReader from "../components/EpubReader";
 import Header from "../components/Header";
 import MediaCard from "../components/MediaCard";
+import ModeratorDeleteButton from "../components/ModeratorDeleteButton";
 import Reviews from "../components/Reviews";
 import VideoPlayer from "../components/VideoPlayer";
 import { useAcquisitionState } from "../hooks/useAcquisitionState";
@@ -418,6 +419,14 @@ export default function PublicationDetail({ publicationId }: { publicationId: st
               </div>
             </div>
             <div className="mt-auto shrink-0 pt-5">
+              <div className="mb-3 flex justify-end">
+                <ModeratorDeleteButton
+                  targetType="publication"
+                  targetId={publication.id}
+                  targetName={publication.titulo}
+                  returnTo="/"
+                />
+              </div>
               {publication.monetizacoes.length > 0 && <div className="mb-4"><AcquisitionOptions
                 direction="inline"
                 options={publication.monetizacoes}

@@ -10,6 +10,7 @@ import type { SearchMediaItem } from "../../lib/content-search";
 import usePagedContent from "../hooks/usePagedContent";
 import Header from "../components/Header";
 import MediaCard from "../components/MediaCard";
+import ModeratorDeleteButton from "../components/ModeratorDeleteButton";
 import { useAuth } from "../providers";
 
 type ChannelPageProps = {
@@ -255,6 +256,14 @@ export default function ChannelPage({ channelId }: ChannelPageProps) {
               </div>
               <img src={channelProfile.avatar} alt={`Avatar de ${channelProfile.nome}`} className="h-24 w-24 rounded-full object-cover" />
             </div>
+          </div>
+          <div className="mt-3 flex justify-end">
+            <ModeratorDeleteButton
+              targetType="channel"
+              targetId={channelId}
+              targetName={channelProfile.nome}
+              returnTo="/"
+            />
           </div>
           {currentFollowResult?.error && <p role="alert" className="mt-3 text-right text-xs text-red">Não foi possível carregar os dados de seguidores.</p>}
           {followActionError && <p role="alert" className="mt-3 text-right text-xs text-red">{followActionError}</p>}

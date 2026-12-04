@@ -37,6 +37,30 @@
       ]
     },
     {
+      "collectionGroup": "fontes",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        { "fieldPath": "origem_tipo", "order": "ASCENDING" },
+        { "fieldPath": "origem_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "produto_gateway",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "origem_tipo", "order": "ASCENDING" },
+        { "fieldPath": "origem_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "transacao",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "origem_tipo", "order": "ASCENDING" },
+        { "fieldPath": "origem_id", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "storageReservations",
       "queryScope": "COLLECTION",
       "fields": [

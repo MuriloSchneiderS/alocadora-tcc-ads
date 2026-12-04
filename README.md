@@ -151,6 +151,16 @@ O saldo disponível soma a parcela de 90% das transações pagas e subtrai saque
 
 As gravações de pagamento, saldo e permissões usam Firebase Admin somente no servidor; suas credenciais administrativas não são expostas ao navegador.<br />
 
+### Moderação temporária
+
+Implementação temporária de moderação de conteúdo, sem painel administrativo para a etapa de validação onde os testadores voluntários podem criar conta e publicar o que quiserem para testar o sistema. Essa implementação não é segura para produção, mas facilita remover conteúdo inapropriado e contas dos testadores.
+
+A moderação é autorizada exclusivamente no servidor por `moderadores/{uid}.ativo == true`. As regras do Firestore negam leitura e escrita dessa coleção a todos os clientes; o endpoint consulta o documento com Firebase Admin, após validar o ID token. Não usa um campo no perfil público para atribuir essa permissão.
+
+Promoção para moderador é feita manualmente no Console do Firebase: Coleção moderadores com uma entrada utilizando o uid do authentications do usuário, com o campo tipo com valor true.
+
+A interface mostra ações de moderação nas páginas de publicações, catálogos e canais. Excluir uma publicação remove seus arquivos e miniaturas do Storage, monetizações, avaliações, vínculos e concessões de acesso; excluir um catálogo remove seus dados e referências sem apagar as publicações; excluir um canal remove a conta Firebase Auth, o perfil, os catálogos, as publicações, os arquivos e os dados associados no Firestore.
+
 #### Fluxo da aquisição
 
     1: Na página da publicação, o component AcquisitionOptions.tsx envia uma requisição autenticada para 

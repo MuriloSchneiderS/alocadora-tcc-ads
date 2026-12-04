@@ -10,6 +10,7 @@ import Header from "../components/Header";
 import AcquisitionOptions from "../components/AcquisitionOptions";
 import ChannelInfo from "../components/ChannelInfo";
 import MediaCard from "../components/MediaCard";
+import ModeratorDeleteButton from "../components/ModeratorDeleteButton";
 import Reviews from "../components/Reviews";
 import { useAcquisitionState } from "../hooks/useAcquisitionState";
 import { useAuth } from "../providers";
@@ -513,6 +514,13 @@ export default function CatalogDetail({ catalogId }: { catalogId: string }) {
             <div className="min-w-0 text-right text-sm leading-relaxed text-cream/85">
               <div className="mb-3 flex items-start justify-between gap-2">
                 <h1 className="min-w-0 flex-1 text-xl text-white">{catalog.titulo}</h1>
+                <div className="flex shrink-0 items-start gap-2">
+                  <ModeratorDeleteButton
+                    targetType="catalog"
+                    targetId={catalog.id}
+                    targetName={catalog.titulo}
+                    returnTo="/catalogo"
+                  />
                 {isOwner && <div className="relative shrink-0">
                   <button type="button" className="px-2 text-xl leading-none text-cream/80 hover:text-gold" aria-label="Opções do catálogo" aria-haspopup="menu" aria-expanded={catalogMenuOpen} onClick={() => setCatalogMenuOpen((open) => !open)}>≡</button>
                   {catalogMenuOpen && <div className="absolute right-0 top-full z-20 min-w-44 border border-white/15 bg-panel p-1 text-left shadow-lg" role="menu">
@@ -520,6 +528,7 @@ export default function CatalogDetail({ catalogId }: { catalogId: string }) {
                     <button type="button" role="menuitem" className="block w-full px-3 py-2 text-left text-xs text-cream hover:bg-red hover:text-white" onClick={() => { setCatalogMenuOpen(false); void deleteCatalog(); }}>Excluir catálogo</button>
                   </div>}
                 </div>}
+                </div>
               </div>
               <p className="whitespace-pre-line">{catalog.descricao}</p>
               <ChannelInfo
