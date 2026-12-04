@@ -1,15 +1,22 @@
 'use client';
 
 import { useEffect, useRef, useState } from "react";
-import type { Rendition } from "epubjs";
+import type { Location as EpubLocation, Rendition } from "epubjs";
 import { useAuth } from "../providers";
+
+type ReaderPosition = {
+  section: number;
+  sectionCount: number;
+  page: number;
+  pageCount: number;
+};
 
 export default function EpubReader({ publicationId, title }: { publicationId: string; title: string }) {
   const { user, isLoading: isAuthLoading } = useAuth();
   const containerRef = useRef<HTMLDivElement>(null);
   const renditionRef = useRef<Rendition | null>(null);
   const [status, setStatus] = useState("Carregando livro...");
-  const [page, setPage] = useState("");
+  const [position, setPosition] = useState<ReaderPosition | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -60,10 +67,23 @@ export default function EpubReader({ publicationId, title }: { publicationId: st
           rendition.destroy();
           book.destroy();
         };
-        rendition.on("relocated", (location: { start: { displayed: { page: number; total: number } } }) => {
-          setPage(`${location.start.displayed.page} / ${location.start.displayed.total}`);
-        });
         await book.ready;
+        const sectionNumbers = new Map<number, number>();
+        let sectionCount = 0;
+        book.spine.each((section: { index: number; linear: boolean }) => {
+          if (section.linear) sectionNumbers.set(section.index, ++sectionCount);
+        });
+        rendition.on("relocated", (location: EpubLocation) => {
+          const section = sectionNumbers.get(location.start.index);
+          const sameSection = location.start.index === location.end.index;
+          const page = sameSection
+            ? Math.max(location.start.displayed.page, location.end.displayed.page)
+            : location.start.displayed.page;
+          const pageCount = sameSection
+            ? Math.max(location.start.displayed.total, location.end.displayed.total, page)
+            : Math.max(location.start.displayed.total, page);
+          if (section !== undefined) setPosition({ section, sectionCount, page, pageCount });
+        });
         await rendition.display();
         if (!cancelled) {
           setIsReady(true);
@@ -108,14 +128,32 @@ export default function EpubReader({ publicationId, title }: { publicationId: st
 
   return (
     <section className={`flex h-full min-h-48 flex-col bg-panel ${isFullscreen ? "h-[100dvh] w-screen" : ""}`} aria-label={`Leitor de ${title}`}>
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-3 py-2">
-        <button type="button" onClick={() => void turnPage("prev")} disabled={!isReady} aria-label="Página anterior" className="border border-cream/30 px-3 py-1 text-sm text-cream hover:border-gold hover:bg-gold hover:text-navy disabled:opacity-40">
+      <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-white/10 px-3 py-2">
+        <button type="button" onClick={() => void turnPage("prev")} disabled={!isReady} aria-label="Página anterior" className="w-fit justify-self-start border border-cream/30 px-3 py-1 text-sm text-cream hover:border-gold hover:bg-gold hover:text-navy disabled:opacity-40">
           &lt;{/*<*/}
         </button>
 
-        <span className="min-w-0 truncate text-xs text-cream/70" role="status">{page || status}</span>
+        <div className="flex items-center gap-4 whitespace-nowrap text-xs text-cream/70 sm:gap-6" role="status">
+          {position ? (
+            <>
+              <span className="flex items-center gap-1.5" aria-label={`Seção ${position.section} de ${position.sectionCount}`} title={`Seção ${position.section} de ${position.sectionCount}`}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4">
+                  <path d="M12 7v14m0-14C9.5 5.2 6.4 4.7 3 5.5v13c3.4-.8 6.5-.3 9 1.5m0-13c2.5-1.8 5.6-2.3 9-1.5v13c-3.4-.8-6.5-.3-9 1.5" />
+                </svg>
+                <span>{position.section} / {position.sectionCount}</span>
+              </span>
+              <span className="flex items-center gap-1.5" aria-label={`Página ${position.page} de ${position.pageCount}`} title={`Página ${position.page} de ${position.pageCount}`}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4">
+                  <path d="M6 3.75h8l4 4V20.25H6z" />
+                  <path d="M14 3.75v4h4M9 12h6m-6 3h6" />
+                </svg>
+                <span>{position.page} / {position.pageCount}</span>
+              </span>
+            </>
+          ) : status}
+        </div>
         
-        <div>
+        <div className="flex justify-self-end">
           <button type="button" onClick={() => void turnPage("next")} disabled={!isReady} aria-label="Próxima página" className="border border-cream/30 px-3 py-1 text-sm text-cream hover:border-gold hover:bg-gold hover:text-navy disabled:opacity-40">
             &gt;{/*>*/}
           </button>
