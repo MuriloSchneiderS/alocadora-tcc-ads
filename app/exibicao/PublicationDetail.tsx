@@ -390,6 +390,7 @@ export default function PublicationDetail({ publicationId }: { publicationId: st
       && thumbnailOrientation?.src === publication.miniatura
       && thumbnailOrientation.isPortrait,
   );
+  const isEpub = Boolean(publication?.arquivo.toLowerCase().endsWith(".epub"));
   //exibe anúncio AdSense antes do visualizador de publicações gratuitas, 
   //se o slot estiver configurado e a publicação for gratuita e o usuário não estiver logado ou não tiver adquirido a publicação
   const shouldShowAdvertisement = Boolean(
@@ -414,22 +415,20 @@ export default function PublicationDetail({ publicationId }: { publicationId: st
       <Header />
       <main className="mx-auto max-w-[1800px] px-3 py-3 sm:px-5">
         {!publication && <p className="py-12 text-center text-sm text-cream/70" role="status">{message}</p>}
-        {publication && <section className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)] lg:items-start">
-          <div className="flex min-w-0 flex-col overflow-hidden">
+        {publication && <section className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+          <div className="flex flex-col overflow-hidden ">
             {shouldShowAdvertisement && <PublicationAd />}
-            <div ref={publicationViewerRef} className={publication.arquivo.toLowerCase().endsWith(".epub")
+            <div ref={publicationViewerRef} className={isEpub
               ? "h-[75vh] min-h-[480px] w-full lg:h-[75vh]"
-              : "aspect-video w-full lg:min-h-[60vh] lg:aspect-auto"}>
+              : "aspect-video w-full lg:min-h-[50vh] lg:aspect-auto"}>
               <Viewer publication={publication} />{/*Visualizador para cada tipo de arquivo*/}
             </div>
           </div>
           <aside
-            style={isDesktopLayout && publicationViewerHeight !== null
-              ? { height: publicationViewerHeight, maxHeight: publicationViewerHeight }
-              : undefined}
-            className="flex min-w-0 flex-col bg-panel p-3 lg:min-h-0 lg:overflow-hidden"
+            className="flex min-h-0 flex-col overflow-hidden bg-panel p-3 lg:min-h-min"
+            style={isDesktopLayout && publicationViewerHeight !== null ? { height: `${publicationViewerHeight}px` } : undefined}
           >
-            <div className={`flex min-h-0 flex-1 flex-col overflow-hidden ${thumbnailIsPortrait && publication.miniatura ? "flex-row items-start gap-3" : ""}`}>
+            <div className={`min-h-0 flex-1 ${thumbnailIsPortrait && publication.miniatura ? "flex items-start gap-3" : "lg:flex lg:flex-col"}`}>
               {publication.miniatura && <img
                 src={publication.miniatura}
                 alt={`Miniatura de ${publication.titulo}`}
@@ -438,12 +437,12 @@ export default function PublicationDetail({ publicationId }: { publicationId: st
                   isPortrait: event.currentTarget.naturalHeight > event.currentTarget.naturalWidth,
                 })}
                 className={thumbnailIsPortrait
-                  ? "max-h-90 w-1/3 shrink-0 object-contain"
-                  : "mb-4 block max-h-90 w-full shrink-0 object-contain lg:max-h-[50%]"}
+                  ? "max-h-90 w-1/3 shrink-0 self-start object-contain object-top mt-2"
+                  : "mb-4 block max-h-90 w-full object-contain"}
               />}
-              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <div className="min-w-0 flex-1 lg:flex lg:min-h-0 lg:flex-col lg:self-stretch">
                 <h1 className="shrink-0 text-xl font-semibold text-white">{publication.titulo}</h1>
-                <div className="mt-2 min-h-[2.5rem] max-h-64 min-w-0 flex-1 overflow-y-auto text-sm leading-tight text-cream/80 lg:max-h-none">{publication.descricao}</div>
+                <p className="mt-2 text-sm leading-tight text-cream/80 lg:min-h-10 lg:flex-1 lg:overflow-y-auto">{publication.descricao}</p>
               </div>
             </div>
             <div className="mt-auto shrink-0 pt-5">
